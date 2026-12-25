@@ -6,6 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
 :root{--navy:#0f2547;--yel:#ffc400;--bg:#eef1f5;--ink:#14213a;--mu:#5a6a82;--ln:#d3dae5;--blu:#1f5fd0;--amb:#f2a900;--grn:#1b8a4b;--red:#c62f2f;color-scheme:light}
 *{box-sizing:border-box}
@@ -89,6 +90,24 @@ input,textarea,select{border:1.5px solid var(--ln);border-radius:14px}
 #toast{border-radius:16px;border:0;bottom:calc(98px + env(safe-area-inset-bottom,0px))}
 #login .plate.big{text-align:center}
 .mini{height:170px;border-radius:14px;overflow:hidden;margin-top:10px;background:#e8ece6;position:relative;z-index:0;cursor:pointer}.mini.none{height:auto;padding:12px;font-size:13px;color:var(--mu);cursor:default}
+/* ===== gaya sederhana ===== */
+:root{--bg:#f6f7f9;--ln:#e9ecf1;--mu:#6b7585;--ink:#111a2b}
+.hdr{background:#fff;color:var(--ink);border-radius:0;box-shadow:none;border-bottom:1px solid var(--ln)}
+.plate{background:none;color:var(--navy);padding:0;font-size:18px}
+.who{color:var(--mu)}.who button{background:var(--bg);color:var(--ink)}
+.strip{margin-top:10px}.strip div{background:var(--bg)}.strip b{color:var(--ink);font-size:20px}.strip span{color:var(--mu)}
+main{padding-left:16px;padding-right:16px}
+.tk{box-shadow:none;border:1px solid var(--ln);border-radius:18px}
+.hd h3{font-size:17px}.ad{margin:6px 0 2px}.meta{margin:0;color:var(--mu);font-size:13px}
+.acts{display:flex;gap:8px;margin-top:12px}.acts .btn{flex:1;min-height:46px}
+details{margin-top:8px}summary{list-style:none;text-align:center;color:var(--mu);font-weight:600;font-size:13px;padding:8px;cursor:pointer}summary::-webkit-details-marker{display:none}summary:after{content:" ▾"}details[open] summary:after{content:" ▴"}
+.more{display:grid;grid-template-columns:1fr 1fr;gap:8px}.more .btn{min-height:40px;font-size:13px}
+.nav{left:0;right:0;bottom:0;border-radius:0;box-shadow:none;border-top:1px solid var(--ln);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}.nv.on{background:var(--bg);color:var(--navy)}
+.fab{bottom:calc(82px + env(safe-area-inset-bottom,0px));box-shadow:0 6px 18px #0f254733}
+.btn.clear{width:100%;background:none;color:var(--red);min-height:32px;font-size:13px;margin-bottom:8px}
+.car{width:46px;text-align:center}.car svg{width:46px;height:46px;display:block;filter:drop-shadow(0 3px 5px #0005)}.car circle{fill:#1f5fd0;stroke:#fff;stroke-width:2}.car.old circle{fill:#d97706}.car .body{transform-origin:23px 23px;transition:transform .5s}
+.car b{display:inline-block;background:#fff;border-radius:8px;padding:0 6px;font-size:10px;line-height:15px;box-shadow:0 1px 4px #0004;white-space:nowrap}
+.mini{height:200px}.mini.none{height:auto}#map{height:calc(100dvh - 300px)}
 </style></head><body>
 
 <div id="login">
@@ -162,6 +181,8 @@ input,textarea,select{border:1.5px solid var(--ln);border-radius:14px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 // ====== KREDENSIAL SUPABASE (hanya kunci publishable, aman di browser) ======
@@ -235,30 +256,35 @@ const ok=r=>{if(r.error)throw r.error;return r.data};
 function toast(m,bad){const t=$("toast");t.textContent=m;t.className="on"+(bad?" bad":"");clearTimeout(tt);tt=setTimeout(()=>t.className="",bad?6000:3000)}
 function ask(t,yes){return new Promise(res=>{const o=$("ov");o.innerHTML='<div class="dlg"><p style="margin:0 0 12px">'+esc(t)+'</p><div class="acts"><button class="btn" id="n" type="button">Batal</button><button class="btn n" id="y" type="button">'+esc(yes||"Lanjut")+'</button></div></div>';o.className="ov on";$("y").onclick=()=>{o.className="ov";res(true)};$("n").onclick=()=>{o.className="ov";res(false)}})}
 
-async function load(){try{orders=ok(await sb.from("orders").select("*").order("at",{ascending:false}).limit(1000)).map(mapRow);render()}catch(e){toast("Data gagal dimuat: "+(e.message||e),1)}}
+async function load(){try{const before=new Map(orders.map(o=>[o.id,o.st]));orders=ok(await sb.from("orders").select("*").order("at",{ascending:false}).limit(1000)).map(mapRow);render();
+ const fin=orders.find(o=>o.st==="selesai"&&before.has(o.id)&&before.get(o.id)!=="selesai");
+ if(isOwner&&fin&&!picking&&!$("sheet").classList.contains("on")&&!$("ov").classList.contains("on"))ask((fin.driver||"Driver")+" sudah selesai mengantar "+fin.name+". Buat tujuan baru?","Buat tujuan").then(y=>{if(y)newFor(fin.driver)})}catch(e){toast("Data gagal dimuat: "+(e.message||e),1)}}
 const upd=async(id,o)=>ok(await sb.from("orders").update(o).eq("id",id));
 
+const opened=new Set();
 function card(o){
- const lab={baru:"Baru",jalan:"Sedang diantar",selesai:"Selesai"}[o.st],id=' data-id="'+o.id+'"';
- const maps='<a class="btn y" href="'+esc(mapsUrl(o))+'" target="_blank" rel="noopener">Navigasi</a>';
- let main="",sub="";
- if(o.st==="baru")main='<button class="btn n" data-a="go"'+id+' type="button">Mulai antar</button>';
- if(o.st==="jalan"){main='<button class="btn n" data-a="photo"'+id+' type="button">Foto dan selesai</button>';sub+='<button class="btn t" data-a="done"'+id+' type="button">Selesai tanpa foto</button><button class="btn t" data-a="loc"'+id+' type="button">Kirim posisi</button>'}
- if(o.st==="selesai")main=o.hasPhoto?'<button class="btn" data-a="view"'+id+' type="button">Lihat foto</button>':'<span></span>';
- if(o.st!=="selesai"){sub+=(isOwner&&o.st==="jalan"?"":'<button class="btn t" data-a="route"'+id+' type="button">Lihat di peta</button>')+'<button class="btn t" data-a="edit"'+id+' type="button">Ubah tujuan</button>'}
- if(o.st==="jalan")sub+='<button class="btn t" data-a="cancel"'+id+' type="button">Batal antar</button>';
- if(isOwner)sub+='<button class="btn t red" data-a="del"'+id+' type="button">Hapus</button>';
- const kv=(k,v)=>'<div class="kv"><span>'+k+'</span><i>'+v+'</i></div>';
- const live=isOwner&&o.st==="jalan"?'<button class="btn n" data-a="route"'+id+' type="button" style="width:100%;margin-top:10px">Pantau posisi di peta</button>':"";
+ const lab={baru:"Baru",jalan:"Diantar",selesai:"Selesai"}[o.st],id=' data-id="'+o.id+'"';
+ const btn=(a,t,c)=>'<button class="btn '+(c||"")+'" data-a="'+a+'"'+id+' type="button">'+t+'</button>';
+ const link=(u,t,c)=>'<a class="btn '+(c||"")+'" href="'+esc(u)+'" target="_blank" rel="noopener">'+t+'</a>';
  const wa=String(o.tel||"").replace(/\D/g,"").replace(/^0/,"62");
- const contact=wa?'<div class="contact"><a class="btn" href="tel:'+esc(o.tel)+'">Telepon</a><a class="btn" href="https://wa.me/'+wa+'" target="_blank" rel="noopener">WhatsApp</a></div>':"";
- return '<article class="tk '+o.st+'"><div class="hd"><h3>'+esc(o.name)+'</h3><span class="stl">'+lab+'</span></div><div class="steps"><i></i><i></i><i></i></div><p class="ad">'+esc(o.addr)+'</p>'
- +kv("Driver",esc(o.driver||"Belum ditentukan"))+(o.tel?kv("Telepon",esc(o.tel)):"")+(o.note?kv("Catatan",esc(o.note)):"")
- +kv("Titik",o.lat!=null?"Akurat":"Belum ada titik, Maps memakai alamat")
- +(isOwner&&o.dLat!=null&&o.st==="jalan"?kv("Posisi driver",hm(o.dAt)+' <a href="https://www.google.com/maps/search/?api=1&query='+o.dLat+','+o.dLng+'" target="_blank" rel="noopener">lihat di Maps</a>'):"")
- +(o.doneAt?kv("Selesai",new Date(o.doneAt).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})):"")
- +contact+(o.st==="selesai"?"":o.lat!=null?'<div class="mini" data-m="'+o.id+'"></div>':'<div class="mini none">Peta belum muncul karena titik lokasi belum ada. Tekan Ubah tujuan, lalu Pilih titik di peta.</div>')+live+'<div class="acts">'+maps+main+'</div>'+(sub?'<div class="sub">'+sub+'</div>':"")+'</article>';
+ const main=[],more=[];
+ if(o.st==="baru"){if(isOwner){main.push(btn("edit","Ubah tujuan"));more.push(btn("go","Mulai antar"))}else{main.push(btn("go","Mulai antar","n"));main.push(link(mapsUrl(o),"Navigasi"))}}
+ if(o.st==="jalan"){
+  if(isOwner){main.push(btn("route","Pantau driver","n"));more.push(btn("edit","Ubah tujuan"),btn("photo","Foto dan selesai"),btn("done","Selesai tanpa foto"))}
+  else{main.push(btn("photo","Foto & selesai","n"));main.push(link(mapsUrl(o),"Navigasi"));more.push(btn("done","Selesai tanpa foto"),btn("loc","Kirim posisi"),btn("edit","Ubah tujuan"))}
+  more.push(btn("cancel","Batal antar"))}
+ if(o.st==="selesai"){if(isOwner)main.push(btn("next","+ Tujuan baru","n"));if(o.hasPhoto)main.push(btn("view","Lihat foto"))}
+ if(wa)more.push('<a class="btn" href="tel:'+esc(o.tel)+'">Telepon</a>',link("https://wa.me/"+wa,"WhatsApp"));
+ if(isOwner&&o.st!=="selesai")more.push(link(mapsUrl(o),"Google Maps"));
+ if(isOwner)more.push(btn("del","Hapus","red"));
+ const map=o.st==="selesai"?"":o.lat!=null?'<div class="mini" data-m="'+o.id+'"></div>':'<div class="mini none">Titik lokasi belum dipilih. Tekan Ubah tujuan untuk memilih di peta.</div>';
+ const info=[o.driver||"Belum ada driver",o.st==="selesai"&&o.doneAt?"Selesai "+hm(o.doneAt):"",isOwner&&o.st==="jalan"&&o.dAt?"Posisi "+hm(o.dAt):""].filter(Boolean).join(" · ");
+ return '<article class="tk '+o.st+'"><div class="hd"><h3>'+esc(o.name)+'</h3><span class="stl">'+lab+'</span></div><p class="ad">'+esc(o.addr)+'</p>'
+  +'<p class="meta">'+esc(info)+(o.note?'<br>Catatan: '+esc(o.note):"")+'</p>'+map
+  +(main.length?'<div class="acts">'+main.join("")+'</div>':"")
+  +(more.length?'<details data-k="'+o.id+'"'+(opened.has(String(o.id))?" open":"")+'><summary>Lainnya</summary><div class="more">'+more.join("")+'</div></details>':"")+'</article>';
 }
+document.addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)e.target.open?opened.add(k):opened.delete(k)},true);
 
 function hist(){
  const q=($("q").value||"").toLowerCase(),all=orders.filter(o=>o.st==="selesai"&&(!drv||o.driver===drv)&&(!q||[o.name,o.addr,o.driver,o.note].join(" ").toLowerCase().includes(q)));
@@ -280,6 +306,9 @@ function render(){
  const l=(tab==="aktif"?act:dn).filter(o=>!drv||o.driver===drv);
  const emp=tab==="aktif"?'<div class="empty"><b>Tidak ada order aktif</b>'+(isOwner?"Tekan Order baru untuk menambah.":"Tunggu order dari owner.")+'</div>':'<div class="empty"><b>Belum ada yang selesai</b>Tidak ada pengantaran selesai pada tanggal ini.</div>';
  $("list").innerHTML=tab==="riw"?hist():l.length?l.map(card).join(""):emp;
+ if(isOwner&&tab==="selesai"){const all=orders.filter(o=>o.st==="selesai"&&(!drv||o.driver===drv));
+  if(all.length)$("list").insertAdjacentHTML("afterbegin",'<button class="btn clear" data-a="clear" type="button" >Hapus semua yang selesai ('+all.length+')</button>')}
+ if(isOwner&&tab==="aktif"&&orders.length)$("list").insertAdjacentHTML("afterbegin",'<button class="btn clear" data-a="clearall" type="button" >Hapus semua order sekaligus ('+orders.length+')</button>');
  if(tab==="peta")drawMap();else drawMinis();
  track();
 }
@@ -315,7 +344,29 @@ function drivers(){
  for(const o of orders)if(o.st==="jalan"&&o.driver&&o.dLat!=null&&(!d[o.driver]||o.dAt>d[o.driver].at))d[o.driver]={ll:[o.dLat,o.dLng],at:o.dAt};
  return d;
 }
-const minis=new Map();
+const minis=new Map();let glMinis=0;
+// peta vektor bergaya aplikasi ojek; kalau HP tidak mendukung, pakai peta biasa.
+// Peta kecil dibatasi 5 yang vektor karena browser membatasi jumlah kanvas 3D.
+function baseMap(m,vector){
+ const plain=()=>L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(m);
+ if(!vector||!window.maplibregl||!L.maplibreGL)return plain();
+ try{const layer=L.maplibreGL({style:"https://tiles.openfreemap.org/styles/liberty"}).addTo(m);
+  m.attributionControl&&m.attributionControl.addAttribution("OpenFreeMap © OpenMapTiles © OpenStreetMap");
+  const gl=layer.getMaplibreMap();let ready=false;gl.once("load",()=>ready=true);
+  setTimeout(()=>{if(!ready){m.removeLayer(layer);plain()}},9000)}
+ catch(e){plain()}
+}
+// ikon mobil yang bergeser halus dan menghadap arah jalan
+const cars=new Map();
+const carIcon=(name,old)=>L.divIcon({className:"",iconSize:[46,62],iconAnchor:[23,23],html:'<div class="car'+(old?" old":"")+'"><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="22"/><g class="body"><rect x="15" y="8" width="16" height="30" rx="6" fill="#fff"/><path d="M17 17q6-4 12 0l-1 5H18z" fill="#14213a"/><rect x="18" y="29" width="10" height="4" rx="2" fill="#14213a"/></g></svg><b>'+esc(name)+'</b></div>'});
+function turn(marker,deg){const g=marker.getElement&&marker.getElement();const b=g&&g.querySelector(".body");if(b)b.style.transform="rotate("+deg+"deg)"}
+function moveCar(c,to){
+ const a=c.ll;if(meter(a,to)<3){turn(c.m,c.deg);return}
+ c.deg=Math.atan2((to[1]-a[1])*Math.cos(a[0]*Math.PI/180),to[0]-a[0])*180/Math.PI;c.ll=to;turn(c.m,c.deg);
+ const t0=Date.now(),run=++c.run;
+ (function step(){if(run!==c.run)return;const k=Math.min(1,(Date.now()-t0)/2000);
+  c.m.setLatLng([a[0]+(to[0]-a[0])*k,a[1]+(to[1]-a[1])*k]);if(k<1)requestAnimationFrame(step)})();
+}
 function drawMinis(){
  if(!window.L)return;
  document.querySelectorAll("#list .mini[data-m]").forEach(slot=>{
@@ -323,13 +374,13 @@ function drawMinis(){
   let c=minis.get(o.id);
   if(!c){const el=document.createElement("div");el.className="mini";
    const m=L.map(el,{zoomControl:false,dragging:false,touchZoom:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false});
-   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(m);
+   baseMap(m,glMinis++<5);
    c={el,m,g:L.layerGroup().addTo(m)};minis.set(o.id,c)}
   c.el.onclick=()=>{sel=o.driver||"";focus=String(o.id);fit=true;tab="peta";render();window.scrollTo(0,0)};
   slot.replaceWith(c.el);c.m.invalidateSize();c.g.clearLayers();
   const to=[o.lat,o.lng];L.marker(to,{icon:icon("dst","•",28)}).addTo(c.g);
   if(isOwner&&o.st==="jalan"&&o.dLat!=null){const from=[o.dLat,o.dLng];
-   L.marker(from,{icon:icon(Date.now()-o.dAt>120000?"old":"",(o.driver||"?").slice(0,2).toUpperCase(),38)}).addTo(c.g);
+   L.marker(from,{icon:carIcon(o.driver||"Driver",Date.now()-o.dAt>120000)}).addTo(c.g);
    L.polyline([from,to],{color:"#1f5fd0",weight:4,dashArray:"6 8"}).addTo(c.g);
    c.m.fitBounds([from,to],{padding:[30,30],maxZoom:16})}
   else c.m.setView(to,15);
@@ -338,7 +389,7 @@ function drawMinis(){
 function initMap(){
  if(map||!window.L)return;
  map=L.map("map").setView([-6.2,106.82],12);
- L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
+ baseMap(map,true);
  layer=L.layerGroup().addTo(map);
  map.on("click",e=>{if(!picking)return;picking=false;
   $("f_ll").value=e.latlng.lat.toFixed(6)+", "+e.latlng.lng.toFixed(6);$("llok").textContent="Titik terbaca";$("sheet").classList.add("on");$("minfo").textContent=""});
@@ -350,7 +401,10 @@ function drawMap(){
  $("drvl").innerHTML=Object.keys(ds).map(n=>'<button type="button" data-d="'+esc(n)+'" class="'+(n===who?"on":"")+'">'+esc(n)+'</button>').join("");
  active.forEach(o=>{if(o.lat==null)return;pts.push([o.lat,o.lng]);L.marker([o.lat,o.lng],{icon:icon("dst","•",28)}).bindPopup(esc(o.name)+"<br>"+esc(o.addr)).addTo(layer)});
  Object.entries(ds).forEach(([n,d])=>{if(who&&n!==who)return;pts.push(d.ll);
-  L.marker(d.ll,{icon:icon(Date.now()-d.at>120000?"old":"",n.slice(0,2).toUpperCase(),38),zIndexOffset:1000}).bindPopup(esc(n)+" · "+hm(d.at)).on("click",()=>{sel=n;focus=null;fit=true;drawMap()}).addTo(layer)});
+  const stale=Date.now()-d.at>120000;let c=cars.get(n);
+  if(!c){c={ll:d.ll,deg:0,run:0,stale,m:L.marker(d.ll,{icon:carIcon(n,stale),zIndexOffset:1000}).on("click",()=>{sel=n;focus=null;fit=true;drawMap()}).addTo(map)};cars.set(n,c)}
+  else{if(c.stale!==stale){c.stale=stale;c.m.setIcon(carIcon(n,stale))}moveCar(c,d.ll);if(who===n&&!fit&&!picking)map.panTo(d.ll)}});
+ cars.forEach((c,n)=>{if(!ds[n]||(who&&n!==who)){c.run++;map.removeLayer(c.m);cars.delete(n)}});
  const d=ds[who],t=active.find(o=>String(o.id)===focus&&o.lat!=null)||active.find(o=>o.st==="jalan"&&o.lat!=null);
  if(d&&t)route(d.ll,[t.lat,t.lng],t);
  if(!picking)$("minfo").textContent=d&&t?t.name+(rt.text?" · "+rt.text:""):!isOwner?"Titik merah adalah tujuan antar. Tekan Navigasi di order untuk rutenya.":Object.keys(ds).length?"Pilih driver untuk melihat rutenya.":"Belum ada driver yang mengirim posisi.";
@@ -381,6 +435,10 @@ function openEdit(o){
  [o.name,o.addr,o.lat!=null?o.lat+", "+o.lng:o.link,o.driver,o.tel,o.note].forEach((v,i)=>$(FIELDS[i]).value=v||"");
  $("llok").textContent=o.lat!=null?"Titik terbaca":"";$("sheet").classList.add("on");
 }
+function newFor(driver){
+ closeSheet();FIELDS.forEach(i=>$(i).value="");$("llok").textContent="";$("s1").onclick();
+ $("f_dr").value=driver||"";$("sheet").classList.add("on");
+}
 function closeSheet(){
  $("sheet").classList.remove("on");
  if(editId){editId=null;FIELDS.forEach(i=>$(i).value="");$("llok").textContent=""}
@@ -398,9 +456,12 @@ async function wipe(list,label){
 document.body.onclick=async e=>{
  const b=e.target.closest("[data-a]");if(!b)return;e.preventDefault();const a=b.dataset.a,id=b.dataset.id;
  if(a==="view")return showPhoto(id);
+ if(a==="clearall")return wipe(orders.slice(),"(semua, aktif dan selesai)");
+ if(a==="clear")return wipe(orders.filter(o=>o.st==="selesai"&&(!drv||o.driver===drv)),"yang sudah selesai");
  const cur=orders.find(o=>String(o.id)===id);
  if(a==="route"){sel=cur.driver||"";focus=id;fit=true;tab="peta";render();window.scrollTo(0,0);return}
  if(a==="edit")return openEdit(cur);
+ if(a==="next")return newFor(cur.driver);
  if(a==="photo"){pend=id;$("cam").value="";$("cam").click();return}
  if(busy)return;busy=true;
  try{
