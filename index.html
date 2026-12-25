@@ -4,7 +4,8 @@
 <meta name="theme-color" content="#0f2547">
 <title>DRIVER BBS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 :root{--navy:#0f2547;--yel:#ffc400;--bg:#eef1f5;--ink:#14213a;--mu:#5a6a82;--ln:#d3dae5;--blu:#1f5fd0;--amb:#f2a900;--grn:#1b8a4b;--red:#c62f2f;color-scheme:light}
 *{box-sizing:border-box}
@@ -54,6 +55,40 @@ input:focus,textarea:focus,select:focus{border-color:var(--navy);outline:0}
 #login .box{background:#fff;border-radius:10px;padding:16px;width:100%;max-width:380px}
 .mu{color:var(--mu)}
 @media (prefers-reduced-motion:no-preference){.tk{animation:in .18s ease-out}@keyframes in{from{opacity:.4}to{opacity:1}}}
+#petaw{display:none}
+#map{height:calc(100vh - 340px);height:calc(100dvh - 340px);min-height:320px;border-radius:14px;border:1px solid var(--ln);position:relative;z-index:0}
+#minfo{background:#fff;border-radius:12px;padding:10px 12px;margin:8px 0;box-shadow:0 2px 10px #0f254722;font-weight:600}
+#drvl{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}#drvl button{flex:none;border:2px solid var(--ln);background:#fff;border-radius:22px;padding:8px 14px;font:600 14px "Barlow",sans-serif;color:var(--ink)}#drvl button.on{border-color:var(--navy);background:var(--navy);color:#fff}
+.mk{width:38px;height:38px;border-radius:50%;background:var(--blu);color:#fff;border:3px solid #fff;box-shadow:0 2px 8px #0006;display:flex;align-items:center;justify-content:center;font:700 16px "Barlow",sans-serif}.mk.old{background:#d97706}.mk.dst{width:28px;height:28px;background:var(--red);border-radius:50% 50% 50% 4px;font-size:13px}
+/* ===== tampilan baru ===== */
+:root{--bg:#f3f5f9;--ln:#e6eaf1;--mu:#69768c}
+html,body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:15px}
+h1,h2,h3,.num,.plate,.strip b,.empty b,.btn,.nv,.seg button,.who button,#drvl button,.mk{font-family:"Plus Jakarta Sans",system-ui,sans-serif!important}
+.plate{font-size:17px;font-weight:800;border:0;outline:0;border-radius:10px;padding:8px 12px}.plate.big{font-size:30px;padding:14px 22px;border-radius:16px}
+.hdr{border-radius:0 0 24px 24px;padding-left:16px;padding-right:16px;padding-bottom:14px;box-shadow:0 8px 24px #0f254733}
+.who button{border:0;background:#ffffff1f;border-radius:20px;padding:8px 14px}
+.strip{margin:14px 0 0;border:0;gap:8px}.strip div{background:#ffffff14;border:0!important;border-radius:14px}.strip b{font-size:22px;font-weight:800}.strip span{font-size:12px}
+input,textarea,select{border:1.5px solid var(--ln);border-radius:14px}
+.btn{border:0;border-radius:30px;background:#eef1f7;font-size:15px;font-weight:700;transition:transform .1s}.btn:active{transform:scale(.97)}
+.btn.y{background:var(--yel)}.btn.n{background:var(--navy);color:#fff}.btn.red{background:#fdecec}
+.btn.t{background:#f3f5f9;border-radius:20px;text-decoration:none;font-size:13px;padding:0 12px}.btn.t.red{background:#fdecec}.btn:active{transform:scale(.97)}
+.sub{gap:8px}
+.tk{border:0;border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px #0f25470f}
+.hd h3{font-size:18px;font-weight:800}
+.stl{font-size:12px;padding:5px 10px;border-radius:20px;background:#eef1f7}.baru .stl{background:#fff3d1}.jalan .stl{background:#e4edff}.selesai .stl{background:#e2f5ea}
+.steps{display:flex;gap:6px;margin:10px 0}.steps i{flex:1;height:5px;border-radius:5px;background:var(--ln)}.baru .steps i:nth-child(-n+1){background:var(--amb)}.jalan .steps i:nth-child(-n+2){background:var(--blu)}.selesai .steps i{background:var(--grn)}
+.contact{display:flex;gap:8px;margin-top:8px}.contact a{flex:1;min-height:40px;font-size:13px}
+.kv span{width:92px}
+.nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:616px;margin:0 auto;border:0;border-radius:26px;padding:6px;box-shadow:0 8px 28px #0f254733}
+.nv{border-radius:20px;font-size:11px}.nv.on{background:#fff3c4;box-shadow:none}
+.fab{bottom:calc(96px + env(safe-area-inset-bottom,0px));box-shadow:0 8px 22px #0f254755;min-height:54px}
+.sheet .pn{border-radius:26px 26px 0 0}.sheet .pn:before{content:"";display:block;width:40px;height:4px;border-radius:4px;background:#d5dbe6;margin:0 auto 12px}
+.dlg{border-radius:22px}.seg{border:0;background:#eef1f7;border-radius:30px;padding:4px}.seg button{border-radius:26px;background:none}
+#login{background:linear-gradient(160deg,#17376b,#0b1a33)}#login .box{border-radius:26px;padding:22px}
+#map{border:0;border-radius:22px;box-shadow:0 4px 18px #0f254722}#minfo{border-radius:16px}
+#toast{border-radius:16px;border:0;bottom:calc(98px + env(safe-area-inset-bottom,0px))}
+#login .plate.big{text-align:center}
+.mini{height:170px;border-radius:14px;overflow:hidden;margin-top:10px;background:#e8ece6;position:relative;z-index:0;cursor:pointer}.mini.none{height:auto;padding:12px;font-size:13px;color:var(--mu);cursor:default}
 </style></head><body>
 
 <div id="login">
@@ -84,6 +119,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--navy);outline:0}
  <div id="rdw" style="display:none"><label for="rd">Tanggal</label><input id="rd" type="date"></div>
  <input id="q" placeholder="Cari tujuan, alamat, atau driver" style="display:none" aria-label="Cari riwayat">
  <div id="list"></div>
+ <section id="petaw"><div id="drvl"></div><div id="minfo"></div><div id="map"></div></section>
  <section id="rekap" style="display:none">
   <div class="tk" style="border-left-color:var(--navy)"><h3 style="margin:0 0 4px;font-size:24px">Rekap harian</h3><p class="mu" style="margin:0 0 10px">PDF berisi semua pengantaran pada tanggal terpilih, lengkap dengan foto bukti. Driver mengikuti pilihan di atas.</p><button id="pdf" class="btn n" type="button" style="width:100%">Unduh PDF dengan foto bukti</button></div>
   <div id="zone" class="tk" style="border-left-color:var(--red);display:none"><h3 style="margin:0 0 4px;font-size:24px">Reset data</h3><p class="mu" style="margin:0 0 10px">Menghapus order beserta fotonya. Unduh PDF dulu, data yang dihapus tidak bisa dikembalikan.</p><div class="acts"><button id="rs" class="btn" type="button">Reset tanggal ini</button><button id="ra" class="btn red" type="button">Hapus semua</button></div></div>
@@ -94,19 +130,20 @@ input:focus,textarea:focus,select:focus{border-color:var(--navy);outline:0}
 
 <nav class="nav" id="nav" style="display:none">
  <button class="nv on" data-t="aktif" type="button"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Aktif</button>
+ <button class="nv" data-t="peta" type="button"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>Peta</button>
  <button class="nv" data-t="selesai" type="button"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Selesai</button>
  <button class="nv" data-t="riw" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Riwayat</button>
  <button class="nv" data-t="rekap" type="button"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/></svg>Rekap</button>
 </nav>
 
 <div id="sheet" class="sheet"><div class="pn">
- <div class="hd"><h2 style="margin:0;font-size:26px">Order baru</h2><button id="shx" class="btn t" type="button">Tutup</button></div>
+ <div class="hd"><h2 id="shh" style="margin:0;font-size:26px">Order baru</h2><button id="shx" class="btn t" type="button">Tutup</button></div>
  <div class="seg"><button id="s1" class="on" type="button">Satu order</button><button id="s2" type="button">Banyak sekaligus</button></div>
  <div id="p1">
   <label for="f_nm">Tujuan atau nama penerima</label><input id="f_nm">
   <label for="f_ad">Alamat lengkap</label><textarea id="f_ad" rows="2"></textarea>
   <label for="f_ll">Titik lokasi: link Google Maps atau koordinat</label><input id="f_ll" placeholder="https://www.google.com/maps/... atau -6.2088, 106.8456">
-  <button class="btn" id="here" type="button" style="width:100%;margin-bottom:4px">Pakai lokasi saya sekarang</button><div id="llok" class="mu" style="min-height:22px;font-size:14px"></div>
+  <button class="btn" id="here" type="button" style="width:100%;margin-bottom:4px">Pakai lokasi saya sekarang</button><button class="btn" id="pick" type="button" style="width:100%;margin-bottom:4px">Pilih titik di peta</button><div id="llok" class="mu" style="min-height:22px;font-size:14px"></div>
   <label for="f_dr">Nama driver</label><input id="f_dr" list="drs"><datalist id="drs"></datalist>
   <label for="f_tl">Telepon penerima (opsional)</label><input id="f_tl" inputmode="tel">
   <label for="f_nt">Catatan atau barang</label><input id="f_nt">
@@ -124,6 +161,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--navy);outline:0}
 <div id="toast" role="status"></div><div id="ov" class="ov"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 // ====== KREDENSIAL SUPABASE (hanya kunci publishable, aman di browser) ======
@@ -202,19 +240,24 @@ const upd=async(id,o)=>ok(await sb.from("orders").update(o).eq("id",id));
 
 function card(o){
  const lab={baru:"Baru",jalan:"Sedang diantar",selesai:"Selesai"}[o.st],id=' data-id="'+o.id+'"';
- const maps='<a class="btn y" href="'+esc(mapsUrl(o))+'" target="_blank" rel="noopener">Buka Google Maps</a>';
+ const maps='<a class="btn y" href="'+esc(mapsUrl(o))+'" target="_blank" rel="noopener">Navigasi</a>';
  let main="",sub="";
  if(o.st==="baru")main='<button class="btn n" data-a="go"'+id+' type="button">Mulai antar</button>';
  if(o.st==="jalan"){main='<button class="btn n" data-a="photo"'+id+' type="button">Foto dan selesai</button>';sub+='<button class="btn t" data-a="done"'+id+' type="button">Selesai tanpa foto</button><button class="btn t" data-a="loc"'+id+' type="button">Kirim posisi</button>'}
  if(o.st==="selesai")main=o.hasPhoto?'<button class="btn" data-a="view"'+id+' type="button">Lihat foto</button>':'<span></span>';
+ if(o.st!=="selesai"){sub+=(isOwner&&o.st==="jalan"?"":'<button class="btn t" data-a="route"'+id+' type="button">Lihat di peta</button>')+'<button class="btn t" data-a="edit"'+id+' type="button">Ubah tujuan</button>'}
+ if(o.st==="jalan")sub+='<button class="btn t" data-a="cancel"'+id+' type="button">Batal antar</button>';
  if(isOwner)sub+='<button class="btn t red" data-a="del"'+id+' type="button">Hapus</button>';
  const kv=(k,v)=>'<div class="kv"><span>'+k+'</span><i>'+v+'</i></div>';
- return '<article class="tk '+o.st+'"><div class="hd"><h3>'+esc(o.name)+'</h3><span class="stl">'+lab+'</span></div><p class="ad">'+esc(o.addr)+'</p>'
+ const live=isOwner&&o.st==="jalan"?'<button class="btn n" data-a="route"'+id+' type="button" style="width:100%;margin-top:10px">Pantau posisi di peta</button>':"";
+ const wa=String(o.tel||"").replace(/\D/g,"").replace(/^0/,"62");
+ const contact=wa?'<div class="contact"><a class="btn" href="tel:'+esc(o.tel)+'">Telepon</a><a class="btn" href="https://wa.me/'+wa+'" target="_blank" rel="noopener">WhatsApp</a></div>':"";
+ return '<article class="tk '+o.st+'"><div class="hd"><h3>'+esc(o.name)+'</h3><span class="stl">'+lab+'</span></div><div class="steps"><i></i><i></i><i></i></div><p class="ad">'+esc(o.addr)+'</p>'
  +kv("Driver",esc(o.driver||"Belum ditentukan"))+(o.tel?kv("Telepon",esc(o.tel)):"")+(o.note?kv("Catatan",esc(o.note)):"")
  +kv("Titik",o.lat!=null?"Akurat":"Belum ada titik, Maps memakai alamat")
- +(o.dLat!=null&&o.st==="jalan"?kv("Posisi driver",hm(o.dAt)+' <a href="https://www.google.com/maps/search/?api=1&query='+o.dLat+','+o.dLng+'" target="_blank" rel="noopener">lihat di Maps</a>'):"")
+ +(isOwner&&o.dLat!=null&&o.st==="jalan"?kv("Posisi driver",hm(o.dAt)+' <a href="https://www.google.com/maps/search/?api=1&query='+o.dLat+','+o.dLng+'" target="_blank" rel="noopener">lihat di Maps</a>'):"")
  +(o.doneAt?kv("Selesai",new Date(o.doneAt).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})):"")
- +'<div class="acts">'+maps+main+'</div>'+(sub?'<div class="sub">'+sub+'</div>':"")+'</article>';
+ +contact+(o.st==="selesai"?"":o.lat!=null?'<div class="mini" data-m="'+o.id+'"></div>':'<div class="mini none">Peta belum muncul karena titik lokasi belum ada. Tekan Ubah tujuan, lalu Pilih titik di peta.</div>')+live+'<div class="acts">'+maps+main+'</div>'+(sub?'<div class="sub">'+sub+'</div>':"")+'</article>';
 }
 
 function hist(){
@@ -233,11 +276,117 @@ function render(){
  $("fdr").innerHTML='<option value="">Semua driver</option>'+names.map(n=>'<option'+(n===drv?" selected":"")+'>'+esc(n)+'</option>').join("");
  document.querySelectorAll(".nv").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
  $("rdw").style.display=tab==="selesai"||tab==="rekap"?"block":"none";$("q").style.display=tab==="riw"?"block":"none";
- $("list").style.display=tab==="rekap"?"none":"block";$("rekap").style.display=tab==="rekap"?"block":"none";$("fab").style.display=isOwner&&tab!=="rekap"?"flex":"none";
+ $("list").style.display=tab==="rekap"||tab==="peta"?"none":"block";$("petaw").style.display=tab==="peta"?"block":"none";$("rekap").style.display=tab==="rekap"?"block":"none";$("fab").style.display=isOwner&&tab!=="rekap"?"flex":"none";
  const l=(tab==="aktif"?act:dn).filter(o=>!drv||o.driver===drv);
  const emp=tab==="aktif"?'<div class="empty"><b>Tidak ada order aktif</b>'+(isOwner?"Tekan Order baru untuk menambah.":"Tunggu order dari owner.")+'</div>':'<div class="empty"><b>Belum ada yang selesai</b>Tidak ada pengantaran selesai pada tanggal ini.</div>';
  $("list").innerHTML=tab==="riw"?hist():l.length?l.map(card).join(""):emp;
+ if(tab==="peta")drawMap();else drawMinis();
+ track();
 }
+
+// ====== PETA, PELACAKAN, DAN UBAH ORDER ======
+let map=null,layer=null,sel="",focus=null,fit=true,me=null,watch=null,lastSent=0,lock=null,editId=null,picking=false,rt={key:"",pts:null,text:""};
+const meter=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])*111000;
+const icon=(cls,txt,z)=>L.divIcon({className:"",html:'<div class="mk '+cls+'">'+esc(txt)+'</div>',iconSize:[z,z],iconAnchor:[z/2,z/2]});
+
+// posisi dikirim otomatis selama driver punya order berstatus "Sedang diantar"
+function track(){
+ const mine=!isOwner&&drv?orders.filter(o=>o.st==="jalan"&&o.driver===drv):[];
+ if(mine.length&&watch===null&&navigator.geolocation){
+  watch=navigator.geolocation.watchPosition(async p=>{
+   me=[+p.coords.latitude.toFixed(6),+p.coords.longitude.toFixed(6)];
+   if(tab==="peta")drawMap();
+   if(Date.now()-lastSent<8000)return;lastSent=Date.now();
+   const ids=orders.filter(o=>o.st==="jalan"&&o.driver===drv).map(o=>o.id);
+   if(!ids.length)return;
+   const r=await sb.from("orders").update({d_lat:me[0],d_lng:me[1],d_at:Date.now()}).in("id",ids);
+   if(r.error)toast("Posisi gagal dikirim",1);
+  },()=>toast("GPS tidak terbaca. Izinkan akses lokasi.",1),{enableHighAccuracy:true,maximumAge:3000});
+  if(navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>lock=l).catch(()=>{});
+  toast("Pelacakan aktif. Biarkan layar menyala.");
+ }else if(!mine.length&&watch!==null){
+  navigator.geolocation.clearWatch(watch);watch=null;if(lock){lock.release();lock=null}
+ }
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&watch!==null&&navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>lock=l).catch(()=>{})});
+
+function drivers(){
+ const d={};if(!isOwner)return d;
+ for(const o of orders)if(o.st==="jalan"&&o.driver&&o.dLat!=null&&(!d[o.driver]||o.dAt>d[o.driver].at))d[o.driver]={ll:[o.dLat,o.dLng],at:o.dAt};
+ return d;
+}
+const minis=new Map();
+function drawMinis(){
+ if(!window.L)return;
+ document.querySelectorAll("#list .mini[data-m]").forEach(slot=>{
+  const o=orders.find(x=>String(x.id)===slot.dataset.m);if(!o||o.lat==null)return;
+  let c=minis.get(o.id);
+  if(!c){const el=document.createElement("div");el.className="mini";
+   const m=L.map(el,{zoomControl:false,dragging:false,touchZoom:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false});
+   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(m);
+   c={el,m,g:L.layerGroup().addTo(m)};minis.set(o.id,c)}
+  c.el.onclick=()=>{sel=o.driver||"";focus=String(o.id);fit=true;tab="peta";render();window.scrollTo(0,0)};
+  slot.replaceWith(c.el);c.m.invalidateSize();c.g.clearLayers();
+  const to=[o.lat,o.lng];L.marker(to,{icon:icon("dst","•",28)}).addTo(c.g);
+  if(isOwner&&o.st==="jalan"&&o.dLat!=null){const from=[o.dLat,o.dLng];
+   L.marker(from,{icon:icon(Date.now()-o.dAt>120000?"old":"",(o.driver||"?").slice(0,2).toUpperCase(),38)}).addTo(c.g);
+   L.polyline([from,to],{color:"#1f5fd0",weight:4,dashArray:"6 8"}).addTo(c.g);
+   c.m.fitBounds([from,to],{padding:[30,30],maxZoom:16})}
+  else c.m.setView(to,15);
+ });
+}
+function initMap(){
+ if(map||!window.L)return;
+ map=L.map("map").setView([-6.2,106.82],12);
+ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
+ layer=L.layerGroup().addTo(map);
+ map.on("click",e=>{if(!picking)return;picking=false;
+  $("f_ll").value=e.latlng.lat.toFixed(6)+", "+e.latlng.lng.toFixed(6);$("llok").textContent="Titik terbaca";$("sheet").classList.add("on");$("minfo").textContent=""});
+}
+function drawMap(){
+ initMap();if(!map){$("minfo").textContent="Peta gagal dimuat. Periksa internet lalu muat ulang.";return}
+ map.invalidateSize();layer.clearLayers();
+ const ds=drivers(),who=drv||sel,active=orders.filter(o=>o.st!=="selesai"&&(!who||o.driver===who)),pts=[];
+ $("drvl").innerHTML=Object.keys(ds).map(n=>'<button type="button" data-d="'+esc(n)+'" class="'+(n===who?"on":"")+'">'+esc(n)+'</button>').join("");
+ active.forEach(o=>{if(o.lat==null)return;pts.push([o.lat,o.lng]);L.marker([o.lat,o.lng],{icon:icon("dst","•",28)}).bindPopup(esc(o.name)+"<br>"+esc(o.addr)).addTo(layer)});
+ Object.entries(ds).forEach(([n,d])=>{if(who&&n!==who)return;pts.push(d.ll);
+  L.marker(d.ll,{icon:icon(Date.now()-d.at>120000?"old":"",n.slice(0,2).toUpperCase(),38),zIndexOffset:1000}).bindPopup(esc(n)+" · "+hm(d.at)).on("click",()=>{sel=n;focus=null;fit=true;drawMap()}).addTo(layer)});
+ const d=ds[who],t=active.find(o=>String(o.id)===focus&&o.lat!=null)||active.find(o=>o.st==="jalan"&&o.lat!=null);
+ if(d&&t)route(d.ll,[t.lat,t.lng],t);
+ if(!picking)$("minfo").textContent=d&&t?t.name+(rt.text?" · "+rt.text:""):!isOwner?"Titik merah adalah tujuan antar. Tekan Navigasi di order untuk rutenya.":Object.keys(ds).length?"Pilih driver untuk melihat rutenya.":"Belum ada driver yang mengirim posisi.";
+ if(rt.pts&&d&&t)L.polyline(rt.pts,{color:"#1f5fd0",weight:6}).addTo(layer);
+ if(fit&&pts.length){map.fitBounds(pts,{padding:[40,40],maxZoom:16});fit=false}
+}
+// rute dihitung ulang kalau tujuan berubah atau driver bergeser lebih dari 80 m
+async function route(from,to,t){
+ const key=t.id+"|"+to;
+ if(rt.key===key&&(rt.busy||meter(rt.from,from)<80))return;
+ if(rt.key!==key){rt.pts=null;rt.text=""}
+ rt={...rt,key,from,busy:true};
+ try{const x=(await(await fetch("https://router.project-osrm.org/route/v1/driving/"+from[1]+","+from[0]+";"+to[1]+","+to[0]+"?overview=full&geometries=geojson")).json()).routes[0];
+  if(rt.key!==key)return;
+  rt.pts=x.geometry.coordinates.map(c=>[c[1],c[0]]);rt.text=(x.distance/1000).toFixed(1)+" km · ±"+Math.ceil(x.duration/60)+" menit"}
+ catch(e){if(rt.key!==key)return;rt.pts=[from,to];rt.text="rute jalan tidak tersedia"}
+ rt.busy=false;if(tab==="peta")drawMap();
+}
+$("drvl").onclick=e=>{const b=e.target.closest("[data-d]");if(!b)return;sel=b.dataset.d;focus=null;fit=true;drawMap()};
+
+const FIELDS=["f_nm","f_ad","f_ll","f_dr","f_tl","f_nt"];
+function formMode(edit){
+ $("shh").textContent=edit?"Ubah order":"Order baru";$("save").textContent=edit?"Simpan perubahan":"Simpan order";
+ document.querySelector(".seg").style.display=edit?"none":"flex";
+}
+function openEdit(o){
+ editId=o.id;formMode(true);$("s1").onclick();
+ [o.name,o.addr,o.lat!=null?o.lat+", "+o.lng:o.link,o.driver,o.tel,o.note].forEach((v,i)=>$(FIELDS[i]).value=v||"");
+ $("llok").textContent=o.lat!=null?"Titik terbaca":"";$("sheet").classList.add("on");
+}
+function closeSheet(){
+ $("sheet").classList.remove("on");
+ if(editId){editId=null;FIELDS.forEach(i=>$(i).value="");$("llok").textContent=""}
+ formMode(false);
+}
+$("pick").onclick=()=>{picking=true;$("sheet").classList.remove("on");tab="peta";fit=true;render();$("minfo").textContent="Ketuk peta pada titik tujuan yang benar.";window.scrollTo(0,0)};
 
 async function wipe(list,label){
  if(busy)return;if(!isOwner)return toast("Reset hanya untuk owner.",1);
@@ -249,10 +398,14 @@ async function wipe(list,label){
 document.body.onclick=async e=>{
  const b=e.target.closest("[data-a]");if(!b)return;e.preventDefault();const a=b.dataset.a,id=b.dataset.id;
  if(a==="view")return showPhoto(id);
+ const cur=orders.find(o=>String(o.id)===id);
+ if(a==="route"){sel=cur.driver||"";focus=id;fit=true;tab="peta";render();window.scrollTo(0,0);return}
+ if(a==="edit")return openEdit(cur);
  if(a==="photo"){pend=id;$("cam").value="";$("cam").click();return}
  if(busy)return;busy=true;
  try{
-  if(a==="go"){await upd(id,{st:"jalan",start_at:Date.now()});toast("Pengantaran dimulai");await load();pos().then(p=>p&&upd(id,{d_lat:p.lat,d_lng:p.lng,d_at:Date.now()}).catch(()=>{}))}
+  if(a==="cancel"){if(await ask("Batalkan pengantaran ini? Status kembali menjadi Baru.","Batalkan")){await upd(id,{st:"baru",start_at:null,d_lat:null,d_lng:null,d_at:null});await load()}}
+  else if(a==="go"){if(!isOwner&&!drv&&cur.driver){drv=cur.driver;try{localStorage.setItem("drv",drv)}catch(x){}}await upd(id,{st:"jalan",start_at:Date.now()});toast("Pengantaran dimulai");await load();sel=cur.driver||"";focus=id;fit=true;tab="peta";render();window.scrollTo(0,0);pos().then(p=>p&&upd(id,{d_lat:p.lat,d_lng:p.lng,d_at:Date.now()}).catch(()=>{}))}
   else if(a==="done"){await upd(id,{st:"selesai",done_at:Date.now()});toast("Order selesai");await load()}
   else if(a==="loc"){toast("Membaca lokasi…");const p=await pos();if(p){await upd(id,{d_lat:p.lat,d_lng:p.lng,d_at:Date.now()});toast("Posisi terkirim");await load()}else toast("Lokasi tidak terbaca. Izinkan akses lokasi di browser.",1)}
   else if(a==="del"){if(await ask("Hapus order ini?","Hapus")){ok(await sb.from("orders").delete().eq("id",id));toast("Order dihapus");await load()}}
@@ -265,10 +418,10 @@ $("cam").onchange=async e=>{const f=e.target.files[0],id=pend;pend=null;if(!f||!
   await upd(id,{st:"selesai",done_at:Date.now(),has_photo:true});toast("Foto tersimpan, order selesai");await load()
  }catch(err){toast("Foto gagal disimpan: "+(err.message||err)+". Coba lagi, atau pilih Selesai tanpa foto.",1)}finally{busy=false}};
 
-document.querySelectorAll(".nv").forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
+document.querySelectorAll(".nv").forEach(b=>b.onclick=()=>{tab=b.dataset.t;picking=false;fit=true;render();window.scrollTo(0,0)});
 $("q").oninput=render;$("rd").onchange=render;$("rd").value=today();
-$("fdr").onchange=e=>{drv=e.target.value;try{localStorage.setItem("drv",drv)}catch(x){}render()};
-$("fab").onclick=()=>$("sheet").classList.add("on");$("shx").onclick=()=>$("sheet").classList.remove("on");
+$("fdr").onchange=e=>{drv=e.target.value;sel="";focus=null;fit=true;try{localStorage.setItem("drv",drv)}catch(x){}render()};
+$("fab").onclick=()=>{formMode(!!editId);if(editId)closeSheet();$("sheet").classList.add("on")};$("shx").onclick=closeSheet;
 $("s1").onclick=()=>{$("s1").className="on";$("s2").className="";$("p1").style.display="block";$("p2").style.display="none"};
 $("s2").onclick=()=>{$("s2").className="on";$("s1").className="";$("p2").style.display="block";$("p1").style.display="none"};
 $("f_ll").oninput=()=>{$("llok").textContent=parseLoc($("f_ll").value)?"Titik terbaca":""};
@@ -279,8 +432,10 @@ function newRow(name,addr,raw,driver,note,tel,at){const p=parseLoc(raw),o={name,
 $("save").onclick=async()=>{
  const name=$("f_nm").value.trim(),addr=$("f_ad").value.trim(),raw=$("f_ll").value.trim();
  if(!name||(!addr&&!raw))return toast("Isi tujuan, lalu alamat atau titik lokasi.",1);
- try{ok(await sb.from("orders").insert(newRow(name,addr,raw,$("f_dr").value.trim(),$("f_nt").value.trim(),$("f_tl").value.trim(),Date.now())));
-  ["f_nm","f_tl","f_ad","f_ll","f_nt"].forEach(i=>$(i).value="");$("llok").textContent="";$("sheet").classList.remove("on");toast("Order tersimpan");await load()}catch(err){toast("Order gagal disimpan: "+(err.message||err),1)}
+ const row=newRow(name,addr,raw,$("f_dr").value.trim(),$("f_nt").value.trim(),$("f_tl").value.trim(),Date.now()),edit=editId;
+ try{if(edit){delete row.st;delete row.at;row.lat=row.lat??null;row.lng=row.lng??null;row.link=row.link??null;await upd(edit,row);rt={key:"",pts:null,text:""};fit=true}
+  else ok(await sb.from("orders").insert(row));
+  ["f_nm","f_tl","f_ad","f_ll","f_nt"].forEach(i=>$(i).value="");$("llok").textContent="";editId=null;formMode(false);$("sheet").classList.remove("on");toast(edit?"Perubahan tersimpan":"Order tersimpan");await load()}catch(err){toast("Order gagal disimpan: "+(err.message||err),1)}
 };
 
 $("bsave").onclick=async()=>{
